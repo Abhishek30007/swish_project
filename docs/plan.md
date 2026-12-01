@@ -7,15 +7,15 @@
 
 ## Milestone Overview
 
-- **Step 1 (Current — Awaiting Approval):** Go Module, Domain Model & Concurrency-Safe Store (`internal/order/`)
-- **Step 2:** HTTP API, Middleware & Server Entrypoint (`internal/api/`, `cmd/order-status-api/`)
-- **Step 3:** Multi-Stage Non-Root Container (`Dockerfile`, `.dockerignore`)
-- **Step 4:** 5-Stage GitHub Actions Security CI Gate (`.github/workflows/ci.yml`, `.golangci.yml`)
-- **Step 5:** "Show Me It Bites" Controlled Vulnerability Demo, Write-Up (`docs/WRITEUP.md`, `README.md`), & Final Audit
+- **Step 1 (Done — Verified & Pushed on `feat/order-store`):** Go Module, Domain Model & Concurrency-Safe Store (`internal/order/`)
+- **Step 2 (Done — Verified & Pushed on `feat/http-api`):** HTTP API, Middleware & Server Entrypoint (`internal/api/`, `cmd/order-status-api/`)
+- **Step 3 (Done — Verified & Pushed on `feat/dockerfile`):** Multi-Stage Non-Root Container (`Dockerfile`, `.dockerignore`)
+- **Step 4 (Done — Verified Green on GitHub Actions `#46716123852`):** 5-Stage GitHub Actions Security CI Gate (`.github/workflows/ci.yml`, `.golangci.yml`)
+- **Step 5 (Done — Verified on `demo/prove-security-gate` & `feat/writeup-and-readme`):** "Show Me It Bites" Controlled Vulnerability Demo, Write-Up (`docs/WRITEUP.md`, `README.md`), & Final Audit
 
 ---
 
-## Step 1 (Current Milestone): Go Module, Domain Model & Concurrency-Safe Store
+## Step 1 (Done): Go Module, Domain Model & Concurrency-Safe Store
 
 ### 1. Exact Files to Create or Modify
 1. `go.mod` — Initialize module `github.com/Abhishek30007/swish_project` targeting Go `1.22`+ (stdlib only, zero third-party dependencies).
@@ -67,4 +67,36 @@
 
 ---
 
-> **STOP:** Waiting for user approval (`"Approved for Step 1"`) before creating `go.mod` or any `.go` files.
+---
+
+## Step 2 (Done): HTTP API, Middleware & Server Entrypoint
+
+### 1. Exact Files Created
+1. `internal/api/server.go`
+2. `internal/api/handler.go`
+3. `internal/api/handler_test.go`
+4. `cmd/order-status-api/main.go`
+
+---
+
+## Step 3 (Done): Multi-Stage Non-Root Container
+
+### 1. Exact Files Created
+1. `Dockerfile`
+2. `.dockerignore`
+
+---
+
+## Step 4 (Done): 5-Stage GitHub Actions Security CI Gate
+
+### 1. Exact Files Created
+1. `.golangci.yml`
+2. `.github/workflows/ci.yml` — Verified live green on all 5 stages in [Run #46716123852](https://github.com/Abhishek30007/swish_project/actions/runs/46716123852).
+
+---
+
+## Step 5 (Done): "Show Me It Bites" Proof, Write-Up & Final Audit
+
+- Failing CI proof run: [Run #46717228737](https://github.com/Abhishek30007/swish_project/actions/runs/46717228737) (`7abc70f` on `demo/prove-security-gate`)
+- Passing CI proof run: [Run #46717678473](https://github.com/Abhishek30007/swish_project/actions/runs/46717678473) (`95d0088` on `demo/prove-security-gate`)
+- Submission write-up & quickstart: `docs/WRITEUP.md`, `README.md`

@@ -6,7 +6,7 @@
 *.dll
 *.so
 *.dylib
-order-status-api
+/order-status-api
 
 # Test and coverage outputs
 *.test

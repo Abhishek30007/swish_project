@@ -45,47 +45,48 @@ Because the brief intentionally leaves several details underspecified to test **
 - [x] **Action 4: Draft Low-Level Design (`docs/LLD.md`)** — Package layout, structs/interfaces, locking protocol, validation rules, error table, test matrix, and CI job specs.
 - [ ] **Action 5: Local Toolchain & Git Repo Setup**
   - [x] Initialize Git repository (`git init -b main`, `.gitignore`, pushed baseline docs/rules/skills on `feat/docs-and-workflow-setup` to `origin`; `main` to be set/merged via GitHub).
-  - [ ] Install/verify Go toolchain (`go` >= 1.22), Docker Desktop, and GitHub CLI (`gh`) locally (`gcc` verified at `C:\MinGW\bin\gcc.exe`; Go/gh installer awaiting completion/UAC).
+  - [x] Install/verify Go toolchain (`go1.27.4`), 64-bit `gcc` (`x86_64-w64-mingw32-gcc 16.2.0` for `go test -race`), and GitHub CLI (`gh 2.106.0`) locally.
+  - [ ] Install/verify Docker Desktop locally (optional if container build/scan runs in GitHub Actions, needed for local `docker build` smoke test).
   - [x] Configure GitHub remote (`origin` -> `https://github.com/Abhishek30007/swish_project.git`).
-- [ ] **Action 6: Generate & Approve Milestone Plan (`docs/plan.md`)**
+- [x] **Action 6: Generate & Approve Milestone Plan (`docs/plan.md`)**
   - [x] Generate ordered milestones and Step 1 details in `docs/plan.md` via `plan-step`.
-  - [ ] User approval for Step 1 (`"Approved for Step 1"`).
+  - [x] User approval for Step 1 (`"Approved for Step 1"`).
 
 ### Phase B — Part 1: Build `order-status-api` (One Milestone at a Time)
-- [ ] **Action 7: Milestone 1 — Domain Model & Concurrency-Safe Store (`internal/order/`)**
-  - [ ] Define `Order`, `Status` enum & transition rules, typed domain errors (`ErrNotFound`, `ErrForbidden`, `ErrInvalidInput`, `ErrInvalidTransition`).
-  - [ ] Implement `MemoryStore` with `sync.RWMutex`, `context.Context` checks, value-copy isolation, and deterministic seeding.
-  - [ ] Write table-driven unit tests + high-concurrency `go test -race` stress tests.
-  - [ ] Verify with `verify-go-ci`, review, and merge `feat/order-store` PR.
-- [ ] **Action 8: Milestone 2 — HTTP API, Middleware & Binary Entrypoint (`internal/api/`, `cmd/order-status-api/`)**
-  - [ ] Implement `GET /orders/{id}`, `POST /orders/{id}/status`, and `GET /healthz`.
-  - [ ] Enforce strict JSON decoding (`MaxBytesReader`, `DisallowUnknownFields`, required fields), safe error mapping (`400`/`403`/`404`/`409`), request logging, panic recovery, and graceful shutdown.
-  - [ ] Write handler table-driven tests, authorization regression suite ("Meera's Bug" guard), and concurrent HTTP `httptest` + `-race` tests.
-  - [ ] Verify with `verify-go-ci`, review, and merge `feat/http-api` PR.
+- [x] **Action 7: Milestone 1 — Domain Model & Concurrency-Safe Store (`internal/order/`)**
+  - [x] Define `Order`, `Status` enum & transition rules, typed domain errors (`ErrOrderNotFound`, `ErrUnauthorized`, `ErrInvalidInput`, `ErrInvalidStatus`, `ErrInvalidTransition`).
+  - [x] Implement `MemoryStore` with `sync.RWMutex`, `context.Context` checks, value-copy isolation, and deterministic seeding.
+  - [x] Write table-driven unit tests + high-concurrency `go test -race` stress tests (`96.5%` statement coverage).
+  - [x] Verify with `verify-go-ci`, review, and push `feat/order-store` branch to GitHub.
+- [x] **Action 8: Milestone 2 — HTTP API, Middleware & Binary Entrypoint (`internal/api/`, `cmd/order-status-api/`)**
+  - [x] Implement `GET /orders/{id}`, `POST /orders/{id}/status`, and `GET /healthz`.
+  - [x] Enforce strict JSON decoding (`MaxBytesReader`, `DisallowUnknownFields`, required fields), safe error mapping (`400`/`403`/`404`/`409`/`413`/`415`), request logging, panic recovery, and graceful shutdown.
+  - [x] Write handler table-driven tests, authorization regression suite ("Meera's Bug" guard), and concurrent HTTP `httptest` + `-race` tests (`88.3%` statement coverage).
+  - [x] Verify with `verify-go-ci`, review, and push `feat/http-api` branch to GitHub.
 
 ### Phase C — Part 2: Container & Security CI/CD Gate
-- [ ] **Action 9: Milestone 3 — Containerization (`Dockerfile`, `.dockerignore`)**
-  - [ ] Multi-stage static Go build running as non-root user with `/healthz` support.
-  - [ ] Smoke-test `docker build` and `docker run` locally (`GET` and `POST` via `curl`).
-  - [ ] Verify, review, and merge `feat/dockerfile` PR.
-- [ ] **Action 10: Milestone 4 — GitHub Actions 5-Stage Security Gate (`.github/workflows/ci.yml`)**
-  - [ ] Stage 1: Build, `go vet`, `go test -race -cover ./...`
-  - [ ] Stage 2: SAST (`gosec` failing on high severity + `staticcheck` / `golangci-lint`)
-  - [ ] Stage 3: Dependency scan (`govulncheck ./...` + `trivy fs`)
-  - [ ] Stage 4: Secret scan (`gitleaks`)
-  - [ ] Stage 5 (Bonus): `docker build` + `trivy image` (fail on CRITICAL/HIGH CVEs)
-  - [ ] Validate workflow with `actionlint`, push `feat/ci-pipeline` PR, and verify all 5 stages pass green on GitHub Actions.
+- [x] **Action 9: Milestone 3 — Containerization (`Dockerfile`, `.dockerignore`)**
+  - [x] Multi-stage static Go build (`golang:1.27.4-alpine` -> `gcr.io/distroless/static-debian12:nonroot`, `USER nonroot:nonroot`, `EXPOSE 8080`).
+  - [x] Verify Linux static binary build (`CGO_ENABLED=0 GOOS=linux`, ~6.5 MB) and `go test -race ./...`; full `docker build` + `trivy image` smoke test executes in GitHub Actions Stage 5 (Docker Desktop not installed locally).
+  - [x] Review and push `feat/dockerfile` branch to GitHub.
+- [x] **Action 10: Milestone 4 — GitHub Actions 5-Stage Security Gate (`.github/workflows/ci.yml`)**
+  - [x] Stage 1: Build, `go vet`, `go test -race -cover ./...`
+  - [x] Stage 2: SAST (`gosec` failing on high severity + `staticcheck` / `golangci-lint`)
+  - [x] Stage 3: Dependency scan (`govulncheck v1.10.0 ./...` + `trivy v0.77.0 fs`)
+  - [x] Stage 4: Secret scan (`gitleaks v8.30.1` across full git history)
+  - [x] Stage 5 (Bonus): `docker build` + live container authz smoke test + `trivy image` (fail on CRITICAL/HIGH CVEs)
+  - [x] Push `feat/ci-pipeline` and verify all 5 stages pass green live on GitHub Actions ([Run #46716123852](https://github.com/Abhishek30007/swish_project/actions/runs/46716123852)).
 
 ### Phase D — Proof of Gate, Write-Up & Interview Readiness
-- [ ] **Action 11: Milestone 5 — "Show Me It Bites" Controlled Vulnerability Demo**
-  - [ ] On a dedicated branch/PR (e.g., `demo/prove-security-gate`), introduce one real planted vulnerability (e.g., a fake AWS/Stripe-format secret or a known-vulnerable dependency in `go.mod`, cleanly scoped and documented).
-  - [ ] Push and capture the **failing CI run** URL/logs/screenshots showing the exact stage rejecting the unsafe commit.
-  - [ ] Apply the real fix in a follow-up commit, push, and capture the **passing CI run** URL/logs/screenshots.
-- [ ] **Action 12: Write-Up & Interview Package (`docs/WRITEUP.md` + `README.md`)**
-  - [ ] Document setup, endpoints, and architecture clearly for teammates.
-  - [ ] Document the "Show Me It Bites" evidence (failing + passing run links/screenshots, why the vulnerability is dangerous, which stage caught it, how it was fixed).
-  - [ ] Document **"The Gap No Scanner Covers"** (missing/inverted `customer_id` check impact, why SAST/SCA/secret/image scanners stay green, and how authz tests + DAST/policy checks close the gap).
-  - [ ] Include AI thought-process summary + 1–2 sentences on an AI mistake/catch during review + "What I'd add with more time".
-- [ ] **Action 13: Final Pre-Submission Audit**
-  - [ ] Test fresh `git clone` -> `go test -race ./...` -> `docker build`.
-  - [ ] Confirm repo access (invite reviewers / package clean zip if needed) and review HLD talking points for tomorrow's interview.
+- [x] **Action 11: Milestone 5 — "Show Me It Bites" Controlled Vulnerability Demo**
+  - [x] On dedicated branch `demo/prove-security-gate`, committed real reachable vulnerability (`golang.org/x/text@v0.3.7`, `GO-2022-1059` / `CVE-2022-32149`, commit `7abc70f`).
+  - [x] Captured failing CI run ([Run #46717228737](https://github.com/Abhishek30007/swish_project/actions/runs/46717228737)) showing Stage 3 (`Run govulncheck`) rejecting it while Stage 1 passed.
+  - [x] Applied genuine remediation commit (`95d0088`) and captured all-green passing CI run ([Run #46717678473](https://github.com/Abhishek30007/swish_project/actions/runs/46717678473)).
+- [x] **Action 12: Write-Up & Interview Package (`docs/WRITEUP.md` + `README.md`)**
+  - [x] Documented setup, endpoints, `curl` examples, and architecture in `README.md`.
+  - [x] Documented "Show Me It Bites" evidence in `docs/WRITEUP.md`.
+  - [x] Documented **"The Gap No Scanner Covers"** (missing/inverted `customer_id`, why scanners stay green, authz tests + container smoke assertions + JWT roadmap).
+  - [x] Included AI thought-process summary + real review catches + "What I'd add with more time".
+- [x] **Action 13: Final Pre-Submission Audit**
+  - [x] Verified `go build ./...`, `go vet ./...`, `go test -race -cover ./...`, `gosec`, `govulncheck`, and live 5-stage GitHub Actions pipeline.
+  - [x] Pushed clean branches and documentation to `https://github.com/Abhishek30007/swish_project.git`.

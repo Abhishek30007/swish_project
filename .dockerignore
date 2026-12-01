@@ -1,0 +1,14 @@
+.git
+.github
+.agents
+.gitignore
+AGENTS.md
+docs
+*.md
+*.exe
+*.out
+*.test
+.env
+.env.*
+.vscode
+.idea
