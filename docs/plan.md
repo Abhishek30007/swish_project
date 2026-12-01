@@ -1,6 +1,6 @@
 # Implementation Milestone Plan (`docs/plan.md`)
 
-> Generated via `plan-step` from [spec.md](file:///c:/Users/BIT/swish_project/docs/spec.md), [PRD.md](file:///c:/Users/BIT/swish_project/docs/PRD.md), [HLD.md](file:///c:/Users/BIT/swish_project/docs/HLD.md), and [LLD.md](file:///c:/Users/BIT/swish_project/docs/LLD.md).  
+> Generated via `plan-step` from [spec.md](./spec.md), [PRD.md](./PRD.md), [HLD.md](./HLD.md), and [LLD.md](./LLD.md).  
 > **Rule:** Never edit `.go`, `Dockerfile`, or `.github/workflows/` files without explicit user approval for the current milestone.
 
 ---

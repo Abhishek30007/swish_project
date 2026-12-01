@@ -19,7 +19,7 @@
 
 ## 2. Scope & Key Product / Engineering Decisions
 
-Because the brief intentionally leaves several details underspecified to test **high agency**, we lock in clear decisions here (detailed further in [HLD.md](file:///c:/Users/BIT/swish_project/docs/HLD.md) and [LLD.md](file:///c:/Users/BIT/swish_project/docs/LLD.md)):
+Because the brief intentionally leaves several details underspecified to test **high agency**, we lock in clear decisions here (detailed further in [HLD.md](./HLD.md) and [LLD.md](./LLD.md)):
 
 | Area | Decision | Rationale |
 | :--- | :--- | :--- |
@@ -29,7 +29,7 @@ Because the brief intentionally leaves several details underspecified to test **
 | **Ownership Model** | Strict `order.CustomerID == req.CustomerID` with non-empty validation; `403 Forbidden` on mismatch | Matches brief API contract exactly while explicitly documenting in HLD/Write-up why production requires authenticated identity (JWT `sub`) instead of trusting a raw JSON field. |
 | **State Machine** | Explicit statuses (`pending`, `confirmed`, `shipped`, `delivered`, `cancelled`) with valid transitions (`409 Conflict` on invalid transitions, e.g. cancelling a `delivered` order) | Prevents nonsensical state corruption and demonstrates domain rigor beyond bare string overwriting. |
 | **Error Hygiene** | Standardized JSON error envelope; never leak internal errors or current order owner/status on `403` | Prevents information disclosure to unauthorized callers. |
-| **Containerization** | Multi-stage `Dockerfile` (`golang:1.23-alpine` builder -> `gcr.io/distroless/static-debian12:nonroot` or `alpine` non-root) | Minimal attack surface for `trivy image`, non-root execution, fast reproducible builds. |
+| **Containerization** | Multi-stage `Dockerfile` (`golang:1.27.4-alpine` builder -> `gcr.io/distroless/static-debian12:nonroot`) | Minimal attack surface for `trivy image`, non-root execution, fast reproducible builds. |
 | **CI Platform** | GitHub Actions (`.github/workflows/ci.yml`) with pinned actions & minimal `permissions` | Matches Arjun's team preference; includes all 4 core stages + bonus stage 5 (`trivy image`) + `golangci-lint`. |
 
 ---

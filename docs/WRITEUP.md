@@ -15,6 +15,8 @@ To prove the CI pipeline genuinely blocks unsafe code rather than merely passing
 - **Which stage caught it:** **Stage 3 (`3. Dependency Vulnerability Scan` -> `Run govulncheck`)** caught `GO-2022-1059` with an exact reachable call trace (`api.Server.handleHealthz -> language.ParseAcceptLanguage`) and failed the build, while Stage 1 (`Build & Test`) and Stage 4 (`gitleaks`) passed—proving compilation and unit tests alone would have shipped this vulnerability.
 - **Failing CI Run:** [GitHub Actions Run #46717228737](https://github.com/Abhishek30007/swish_project/actions/runs/46717228737) (Failed job: [3. Dependency Vulnerability Scan](https://github.com/Abhishek30007/swish_project/actions/runs/46717228737/job/142892552141))
 
+![Failing CI Run #46717228737 — Stage 3 govulncheck rejecting golang.org/x/text v0.3.7](./assets/ci-failing-run-46717228737.png)
+
 Local `govulncheck` trace captured on the vulnerable commit:
 ```text
 Vulnerability #1: GO-2022-1059
@@ -30,7 +32,9 @@ Vulnerability #1: GO-2022-1059
 
 ### The Fix & Passing Run (Commit `95d0088`)
 - **How it was fixed:** Removed the vulnerable `golang.org/x/text@v0.3.7` call from `internal/api/handler.go` and cleaned `go.mod` / `go.sum` (`go mod tidy`), restoring a zero-external-dependency Go standard library build.
-- **Passing CI Run:** [GitHub Actions Run #46717678473](https://github.com/Abhishek30007/swish_project/actions/runs/46717678473) — all 5 stages (`Build & Test`, `SAST`, `Dependency Vulnerability Scan`, `Secret Scanning`, and `Container Build, Smoke Test & Trivy Scan`) **completed with `success`**.
+- **Passing CI Run:** [GitHub Actions Run #46717678473](https://github.com/Abhishek30007/swish_project/actions/runs/46717678473) — all 5 stages (`Build & Test`, `SAST`, `Dependency Vulnerability Scan`, `Secret Scanning`, and `Container Build, Smoke Test & Trivy Scan`) **completed with `success`** (also confirmed on merged default branch [Run #46722103002](https://github.com/Abhishek30007/swish_project/actions/runs/46722103002)).
+
+![Passing CI Run #46717678473 — All 5 Security Stages Green After Fix](./assets/ci-passing-run-46717678473.png)
 
 ---
 
@@ -67,6 +71,7 @@ Vulnerability #1: GO-2022-1059
 ### Real Issues Caught During Review & Verification
 - **AI / Tooling Catch #1 (`.gitignore` glob masking `cmd/`):** When staging Step 2, an unanchored `order-status-api` entry in `.gitignore` matched the directory `cmd/order-status-api/`, silently hiding `cmd/order-status-api/main.go` from the first commit until inspecting `git commit` file counts caught it and anchored the ignore rule to `/order-status-api` (`a7e7f51`).
 - **AI / Tooling Catch #2 (Stale Base Images & Action Versions):** Initial scaffolding used `golang:1.23-alpine`, `aquasecurity/trivy-action@0.36.0` (which returned 404 on `action.yml`), and `govulncheck@v1.1.4` (incompatible with Go 1.27). Checking live Docker Hub and GitHub releases led to pinning `golang:1.27.4-alpine`, invoking the official `trivy v0.77.0` release binary directly (reducing third-party action surface), and upgrading to `govulncheck@v1.10.0`.
+- **AI / Tooling Catch #3 (Broken Machine-Local Paths in Docs):** Cross-repo review caught hardcoded local Windows paths (`C:\Users\BIT\swish_project\docs\...`) in `PRD.md`, `HLD.md`, `LLD.md`, and `plan.md` that would 404 on GitHub or teammate clones, and replaced them with portable repo-relative links.
 
 ---
 
@@ -75,4 +80,4 @@ Vulnerability #1: GO-2022-1059
 1. **Verified AuthN Middleware:** Replace request-body `customer_id` trust with JWT/mTLS authentication extracting a verified `sub` claim into `context.Context` (1-line swap at the service boundary).
 2. **Persistent Store + Immutable Audit Log:** Implement the `order.Store` interface on SQLite/PostgreSQL with an append-only `order_audit_log` table recording every allowed and denied status-change attempt.
 3. **CI Coverage & Workflow Linting:** Enforce a minimum coverage gate (e.g., `>= 85%`) in CI, add `actionlint` for `.github/workflows/*.yml`, and run a scheduled/PR DAST authz check against an ephemeral container.
-4. **Release Hardening:** Generate an SBOM (`syft`), sign container images (`cosign`), and add rate limiting + OpenTelemetry metrics/tracing.
+4. **Gated Staging -> Production Deploy Stage:** Push signed container images (`cosign`) + SBOM (`syft`) to GHCR, deploy automatically to staging, run automated post-deploy negative-authz smoke checks, and gate production promotion on approval, backed by rate limiting and OpenTelemetry metrics/tracing.
