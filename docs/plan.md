@@ -11,7 +11,7 @@
 - **Step 2 (Done — Verified & Pushed on `feat/http-api`):** HTTP API, Middleware & Server Entrypoint (`internal/api/`, `cmd/order-status-api/`)
 - **Step 3 (Done — Verified & Pushed on `feat/dockerfile`):** Multi-Stage Non-Root Container (`Dockerfile`, `.dockerignore`)
 - **Step 4 (Done — Verified Green on GitHub Actions `#46716123852`):** 5-Stage GitHub Actions Security CI Gate (`.github/workflows/ci.yml`, `.golangci.yml`)
-- **Step 5 (Current — Awaiting Approval):** "Show Me It Bites" Controlled Vulnerability Demo, Write-Up (`docs/WRITEUP.md`, `README.md`), & Final Audit
+- **Step 5 (Done — Verified on `demo/prove-security-gate` & `feat/writeup-and-readme`):** "Show Me It Bites" Controlled Vulnerability Demo, Write-Up (`docs/WRITEUP.md`, `README.md`), & Final Audit
 
 ---
 
@@ -95,22 +95,8 @@
 
 ---
 
-## Step 5 (Current Milestone — Awaiting Approval): "Show Me It Bites" Proof, Write-Up & Final Audit
+## Step 5 (Done): "Show Me It Bites" Proof, Write-Up & Final Audit
 
-### 1. Exact Tasks & Files to Create or Modify
-1. **Controlled Vulnerability Demo (`demo/prove-security-gate` branch):**
-   - Deliberately pin a real known-vulnerable dependency in `go.mod` (e.g., an older `golang.org/x/net` or `golang.org/x/text` with a real reachable CVE or `trivy fs` CRITICAL/HIGH CVE) so Stage 3 (`govulncheck` / `trivy fs`) catches and fails the build—without polluting git history with fake secrets that trigger `gitleaks` on historical commits.
-   - Push to `demo/prove-security-gate` and capture the **failing GitHub Actions run** URL and job breakdown.
-   - Apply the real remediation commit (upgrade to the patched dependency version / tidy clean) on `demo/prove-security-gate`, push, and capture the **passing GitHub Actions run** URL.
-2. **`docs/WRITEUP.md`** (submission deliverable for Arjun & interview):
-   - Evidence of failing and passing CI runs (links, what the vulnerability was, why it is dangerous, which stage caught it, and how it was fixed).
-   - **"The Gap No Scanner Covers"**: What happens if `customer_id` check is missing or inverted, why SAST/SCA/gitleaks/trivy stay green, and how authz regression tests + container smoke assertions + DAST close the gap.
-   - AI thought-process summary + 1–2 concrete sentences on real AI/tooling catches during this task (e.g., `.gitignore` hiding `cmd/order-status-api`, stale `aquasecurity/trivy-action@0.36.0` 404, `golang:1.23` vs `1.27.4` stdlib CVEs).
-   - High-agency roadmap ("What I'd add with more time").
-3. **`README.md`**:
-   - Project overview, local run & Docker quickstart, `curl` examples (`GET`, owner `POST`, unauthorized `403` `POST`), test commands, and links to `docs/`.
-4. **Update `docs/PRD.md`** checking off Phase D (Actions 11–13) and push cleanly.
-
----
-
-> **STOP:** Waiting for user approval (`"Approved for Step 5"`) before running the controlled vulnerability demo and finalizing the write-up.
+- Failing CI proof run: [Run #46717228737](https://github.com/Abhishek30007/swish_project/actions/runs/46717228737) (`7abc70f` on `demo/prove-security-gate`)
+- Passing CI proof run: [Run #46717678473](https://github.com/Abhishek30007/swish_project/actions/runs/46717678473) (`95d0088` on `demo/prove-security-gate`)
+- Submission write-up & quickstart: `docs/WRITEUP.md`, `README.md`

@@ -78,15 +78,15 @@ Because the brief intentionally leaves several details underspecified to test **
   - [x] Push `feat/ci-pipeline` and verify all 5 stages pass green live on GitHub Actions ([Run #46716123852](https://github.com/Abhishek30007/swish_project/actions/runs/46716123852)).
 
 ### Phase D — Proof of Gate, Write-Up & Interview Readiness
-- [ ] **Action 11: Milestone 5 — "Show Me It Bites" Controlled Vulnerability Demo**
-  - [ ] On a dedicated branch/PR (e.g., `demo/prove-security-gate`), introduce one real planted vulnerability (e.g., a fake AWS/Stripe-format secret or a known-vulnerable dependency in `go.mod`, cleanly scoped and documented).
-  - [ ] Push and capture the **failing CI run** URL/logs/screenshots showing the exact stage rejecting the unsafe commit.
-  - [ ] Apply the real fix in a follow-up commit, push, and capture the **passing CI run** URL/logs/screenshots.
-- [ ] **Action 12: Write-Up & Interview Package (`docs/WRITEUP.md` + `README.md`)**
-  - [ ] Document setup, endpoints, and architecture clearly for teammates.
-  - [ ] Document the "Show Me It Bites" evidence (failing + passing run links/screenshots, why the vulnerability is dangerous, which stage caught it, how it was fixed).
-  - [ ] Document **"The Gap No Scanner Covers"** (missing/inverted `customer_id` check impact, why SAST/SCA/secret/image scanners stay green, and how authz tests + DAST/policy checks close the gap).
-  - [ ] Include AI thought-process summary + 1–2 sentences on an AI mistake/catch during review + "What I'd add with more time".
-- [ ] **Action 13: Final Pre-Submission Audit**
-  - [ ] Test fresh `git clone` -> `go test -race ./...` -> `docker build`.
-  - [ ] Confirm repo access (invite reviewers / package clean zip if needed) and review HLD talking points for tomorrow's interview.
+- [x] **Action 11: Milestone 5 — "Show Me It Bites" Controlled Vulnerability Demo**
+  - [x] On dedicated branch `demo/prove-security-gate`, committed real reachable vulnerability (`golang.org/x/text@v0.3.7`, `GO-2022-1059` / `CVE-2022-32149`, commit `7abc70f`).
+  - [x] Captured failing CI run ([Run #46717228737](https://github.com/Abhishek30007/swish_project/actions/runs/46717228737)) showing Stage 3 (`Run govulncheck`) rejecting it while Stage 1 passed.
+  - [x] Applied genuine remediation commit (`95d0088`) and captured all-green passing CI run ([Run #46717678473](https://github.com/Abhishek30007/swish_project/actions/runs/46717678473)).
+- [x] **Action 12: Write-Up & Interview Package (`docs/WRITEUP.md` + `README.md`)**
+  - [x] Documented setup, endpoints, `curl` examples, and architecture in `README.md`.
+  - [x] Documented "Show Me It Bites" evidence in `docs/WRITEUP.md`.
+  - [x] Documented **"The Gap No Scanner Covers"** (missing/inverted `customer_id`, why scanners stay green, authz tests + container smoke assertions + JWT roadmap).
+  - [x] Included AI thought-process summary + real review catches + "What I'd add with more time".
+- [x] **Action 13: Final Pre-Submission Audit**
+  - [x] Verified `go build ./...`, `go vet ./...`, `go test -race -cover ./...`, `gosec`, `govulncheck`, and live 5-stage GitHub Actions pipeline.
+  - [x] Pushed clean branches and documentation to `https://github.com/Abhishek30007/swish_project.git`.
