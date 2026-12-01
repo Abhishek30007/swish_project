@@ -58,11 +58,11 @@ Because the brief intentionally leaves several details underspecified to test **
   - [x] Implement `MemoryStore` with `sync.RWMutex`, `context.Context` checks, value-copy isolation, and deterministic seeding.
   - [x] Write table-driven unit tests + high-concurrency `go test -race` stress tests (`96.5%` statement coverage).
   - [x] Verify with `verify-go-ci`, review, and push `feat/order-store` branch to GitHub.
-- [ ] **Action 8: Milestone 2 — HTTP API, Middleware & Binary Entrypoint (`internal/api/`, `cmd/order-status-api/`)**
-  - [ ] Implement `GET /orders/{id}`, `POST /orders/{id}/status`, and `GET /healthz`.
-  - [ ] Enforce strict JSON decoding (`MaxBytesReader`, `DisallowUnknownFields`, required fields), safe error mapping (`400`/`403`/`404`/`409`), request logging, panic recovery, and graceful shutdown.
-  - [ ] Write handler table-driven tests, authorization regression suite ("Meera's Bug" guard), and concurrent HTTP `httptest` + `-race` tests.
-  - [ ] Verify with `verify-go-ci`, review, and merge `feat/http-api` PR.
+- [x] **Action 8: Milestone 2 — HTTP API, Middleware & Binary Entrypoint (`internal/api/`, `cmd/order-status-api/`)**
+  - [x] Implement `GET /orders/{id}`, `POST /orders/{id}/status`, and `GET /healthz`.
+  - [x] Enforce strict JSON decoding (`MaxBytesReader`, `DisallowUnknownFields`, required fields), safe error mapping (`400`/`403`/`404`/`409`/`413`/`415`), request logging, panic recovery, and graceful shutdown.
+  - [x] Write handler table-driven tests, authorization regression suite ("Meera's Bug" guard), and concurrent HTTP `httptest` + `-race` tests (`88.3%` statement coverage).
+  - [x] Verify with `verify-go-ci`, review, and push `feat/http-api` branch to GitHub.
 
 ### Phase C — Part 2: Container & Security CI/CD Gate
 - [ ] **Action 9: Milestone 3 — Containerization (`Dockerfile`, `.dockerignore`)**
