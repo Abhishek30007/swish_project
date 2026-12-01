@@ -69,13 +69,13 @@ Because the brief intentionally leaves several details underspecified to test **
   - [x] Multi-stage static Go build (`golang:1.27.4-alpine` -> `gcr.io/distroless/static-debian12:nonroot`, `USER nonroot:nonroot`, `EXPOSE 8080`).
   - [x] Verify Linux static binary build (`CGO_ENABLED=0 GOOS=linux`, ~6.5 MB) and `go test -race ./...`; full `docker build` + `trivy image` smoke test executes in GitHub Actions Stage 5 (Docker Desktop not installed locally).
   - [x] Review and push `feat/dockerfile` branch to GitHub.
-- [ ] **Action 10: Milestone 4 — GitHub Actions 5-Stage Security Gate (`.github/workflows/ci.yml`)**
-  - [ ] Stage 1: Build, `go vet`, `go test -race -cover ./...`
-  - [ ] Stage 2: SAST (`gosec` failing on high severity + `staticcheck` / `golangci-lint`)
-  - [ ] Stage 3: Dependency scan (`govulncheck ./...` + `trivy fs`)
-  - [ ] Stage 4: Secret scan (`gitleaks`)
-  - [ ] Stage 5 (Bonus): `docker build` + `trivy image` (fail on CRITICAL/HIGH CVEs)
-  - [ ] Validate workflow with `actionlint`, push `feat/ci-pipeline` PR, and verify all 5 stages pass green on GitHub Actions.
+- [x] **Action 10: Milestone 4 — GitHub Actions 5-Stage Security Gate (`.github/workflows/ci.yml`)**
+  - [x] Stage 1: Build, `go vet`, `go test -race -cover ./...`
+  - [x] Stage 2: SAST (`gosec` failing on high severity + `staticcheck` / `golangci-lint`)
+  - [x] Stage 3: Dependency scan (`govulncheck v1.10.0 ./...` + `trivy v0.77.0 fs`)
+  - [x] Stage 4: Secret scan (`gitleaks v8.30.1` across full git history)
+  - [x] Stage 5 (Bonus): `docker build` + live container authz smoke test + `trivy image` (fail on CRITICAL/HIGH CVEs)
+  - [x] Push `feat/ci-pipeline` and verify all 5 stages pass green live on GitHub Actions ([Run #46716123852](https://github.com/Abhishek30007/swish_project/actions/runs/46716123852)).
 
 ### Phase D — Proof of Gate, Write-Up & Interview Readiness
 - [ ] **Action 11: Milestone 5 — "Show Me It Bites" Controlled Vulnerability Demo**
