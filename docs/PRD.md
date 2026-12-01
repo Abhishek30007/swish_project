@@ -44,10 +44,12 @@ Because the brief intentionally leaves several details underspecified to test **
 - [x] **Action 3: Draft High-Level Design (`docs/HLD.md`)** — Architecture, API overview, all high-agency decisions, security judgment, judging-factor alignment, and interview talking points.
 - [x] **Action 4: Draft Low-Level Design (`docs/LLD.md`)** — Package layout, structs/interfaces, locking protocol, validation rules, error table, test matrix, and CI job specs.
 - [ ] **Action 5: Local Toolchain & Git Repo Setup**
-  - [ ] Initialize Git repository (`git init`, `.gitignore`, initial `main` branch commit with docs/rules/skills).
-  - [ ] Install/verify Go toolchain (`go` >= 1.22), Docker Desktop, and GitHub CLI (`gh`) locally (currently missing from PATH on this Windows host).
-  - [ ] Create private GitHub repository and push baseline `main` branch (or configure remote).
-- [ ] **Action 6: Generate & Approve Milestone Plan (`docs/plan.md`)** — Run `plan-step` skill to break implementation into small milestones and approve Step 1.
+  - [x] Initialize Git repository (`git init -b main`, `.gitignore`, pushed baseline docs/rules/skills on `feat/docs-and-workflow-setup` to `origin`; `main` to be set/merged via GitHub).
+  - [ ] Install/verify Go toolchain (`go` >= 1.22), Docker Desktop, and GitHub CLI (`gh`) locally (`gcc` verified at `C:\MinGW\bin\gcc.exe`; Go/gh installer awaiting completion/UAC).
+  - [x] Configure GitHub remote (`origin` -> `https://github.com/Abhishek30007/swish_project.git`).
+- [ ] **Action 6: Generate & Approve Milestone Plan (`docs/plan.md`)**
+  - [x] Generate ordered milestones and Step 1 details in `docs/plan.md` via `plan-step`.
+  - [ ] User approval for Step 1 (`"Approved for Step 1"`).
 
 ### Phase B — Part 1: Build `order-status-api` (One Milestone at a Time)
 - [ ] **Action 7: Milestone 1 — Domain Model & Concurrency-Safe Store (`internal/order/`)**
