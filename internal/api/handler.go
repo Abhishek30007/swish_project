@@ -10,7 +10,6 @@ import (
 	"time"
 
 	"github.com/Abhishek30007/swish_project/internal/order"
-	"golang.org/x/text/language"
 )
 
 type orderResponse struct {
@@ -33,7 +32,6 @@ type healthResponse struct {
 }
 
 func (s *Server) handleHealthz(w http.ResponseWriter, r *http.Request) {
-	_, _, _ = language.ParseAcceptLanguage(r.Header.Get("Accept-Language"))
 	if !s.ready.Load() {
 		s.writeJSON(w, http.StatusServiceUnavailable, healthResponse{Status: "shutting_down"})
 		return
