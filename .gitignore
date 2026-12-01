@@ -1,0 +1,28 @@
+# Binaries and build artifacts
+/bin/
+/out/
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+order-status-api
+
+# Test and coverage outputs
+*.test
+*.out
+coverage.out
+coverage.html
+
+# Environment and secrets
+.env
+.env.*
+*.pem
+*.key
+
+# Editor and OS files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
