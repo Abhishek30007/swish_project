@@ -9,8 +9,8 @@
 
 - **Step 1 (Done — Verified & Pushed on `feat/order-store`):** Go Module, Domain Model & Concurrency-Safe Store (`internal/order/`)
 - **Step 2 (Done — Verified & Pushed on `feat/http-api`):** HTTP API, Middleware & Server Entrypoint (`internal/api/`, `cmd/order-status-api/`)
-- **Step 3 (Current — Awaiting Approval):** Multi-Stage Non-Root Container (`Dockerfile`, `.dockerignore`)
-- **Step 4:** 5-Stage GitHub Actions Security CI Gate (`.github/workflows/ci.yml`, `.golangci.yml`)
+- **Step 3 (Done — Verified & Pushed on `feat/dockerfile`):** Multi-Stage Non-Root Container (`Dockerfile`, `.dockerignore`)
+- **Step 4 (Current — Awaiting Approval):** 5-Stage GitHub Actions Security CI Gate (`.github/workflows/ci.yml`, `.golangci.yml`)
 - **Step 5:** "Show Me It Bites" Controlled Vulnerability Demo, Write-Up (`docs/WRITEUP.md`, `README.md`), & Final Audit
 
 ---
@@ -79,21 +79,34 @@
 
 ---
 
-## Step 3 (Current Milestone — Awaiting Approval): Multi-Stage Non-Root Container
+## Step 3 (Done): Multi-Stage Non-Root Container
 
-### 1. Exact Files to Create or Modify
-1. `Dockerfile` — Multi-stage static Go build (`golang:1.23-alpine` builder -> `gcr.io/distroless/static-debian12:nonroot` runtime, `USER nonroot:nonroot`, `EXPOSE 8080`, `ENTRYPOINT ["/order-status-api"]`).
-2. `.dockerignore` — Exclude `.git`, `.agents`, `docs`, `*.out`, `*.exe`, and editor files to keep build context minimal and cache-friendly.
-
-### 2. Container & Security Invariants
-- `CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w"` for minimal static binary with no CGo/libc dependencies.
-- Non-root runtime user (`nonroot:nonroot`) on Distroless static image to minimize OS package CVEs under `trivy image`.
-- Respects `PORT` environment variable (default `8080`) and serves `GET /healthz`.
-
-### 3. Verification Checks for Step 3
-- Verify `go build ./...` and `go test -race ./...` remain green.
-- Static Dockerfile review against `LLD.md` and `trivy`/`hadolint` best practices (and run `docker build` / `docker run` smoke test if Docker Desktop is available locally, otherwise verified in GitHub Actions Stage 5 in Step 4).
+### 1. Exact Files Created
+1. `Dockerfile`
+2. `.dockerignore`
 
 ---
 
-> **STOP:** Waiting for user approval (`"Approved for Step 3"`) before creating `Dockerfile` or `.dockerignore`.
+## Step 4 (Current Milestone — Awaiting Approval): 5-Stage GitHub Actions Security CI Gate
+
+### 1. Exact Files to Create or Modify
+1. `.golangci.yml` — Configure `golangci-lint` v2/v1 linters (`govet`, `errcheck`, `staticcheck`, `ineffassign`, `unused`, `gosec`).
+2. `.github/workflows/ci.yml` — Runs on every `push` and `pull_request` with minimal top-level `permissions: contents: read` and pinned action versions:
+   - **Stage 1 (`test`):** `go build ./...`, `go vet ./...`, `go test -race -coverprofile=coverage.out ./...`
+   - **Stage 2 (`sast`):** `golangci-lint` (includes `staticcheck` + `govet` + `errcheck`) + standalone `gosec` failing on high-severity findings (`-severity high -confidence medium ./...`)
+   - **Stage 3 (`dependency-scan`):** `govulncheck ./...` + `trivy fs` (`severity: HIGH,CRITICAL`, `exit-code: 1`)
+   - **Stage 4 (`secret-scan`):** `gitleaks` CLI against full git history (`fetch-depth: 0`, `gitleaks detect --source . --redact --exit-code 1`)
+   - **Stage 5 (`container-scan`, bonus):** `docker build -t order-status-api:ci .` + container runtime smoke test (`/healthz`, `GET`, authorized `POST`, unauthorized `403` `POST`) + `trivy image` (`severity: HIGH,CRITICAL`, `exit-code: 1`)
+
+### 2. CI Security & Hardening Invariants
+- Explicit minimal `permissions: contents: read` (never `write-all`).
+- Pin all third-party actions (`actions/checkout@v4`, `actions/setup-go@v5`, `golangci/golangci-lint-action@v6`, `aquasecurity/trivy-action@0.29.0` or latest pinned v0.x, etc.) and verify `actionlint` / live GitHub Actions execution.
+- Zero `continue-on-error: true` on any security gate.
+
+### 3. Verification Checks for Step 4
+- Validate workflow YAML syntax and run all stages live on GitHub Actions by pushing `feat/ci-pipeline`!
+- Confirm every job (Stage 1–5) passes green on GitHub Actions.
+
+---
+
+> **STOP:** Waiting for user approval (`"Approved for Step 4"`) before creating `.github/workflows/ci.yml` or `.golangci.yml`.

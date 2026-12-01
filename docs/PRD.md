@@ -65,10 +65,10 @@ Because the brief intentionally leaves several details underspecified to test **
   - [x] Verify with `verify-go-ci`, review, and push `feat/http-api` branch to GitHub.
 
 ### Phase C — Part 2: Container & Security CI/CD Gate
-- [ ] **Action 9: Milestone 3 — Containerization (`Dockerfile`, `.dockerignore`)**
-  - [ ] Multi-stage static Go build running as non-root user with `/healthz` support.
-  - [ ] Smoke-test `docker build` and `docker run` locally (`GET` and `POST` via `curl`).
-  - [ ] Verify, review, and merge `feat/dockerfile` PR.
+- [x] **Action 9: Milestone 3 — Containerization (`Dockerfile`, `.dockerignore`)**
+  - [x] Multi-stage static Go build (`golang:1.27.4-alpine` -> `gcr.io/distroless/static-debian12:nonroot`, `USER nonroot:nonroot`, `EXPOSE 8080`).
+  - [x] Verify Linux static binary build (`CGO_ENABLED=0 GOOS=linux`, ~6.5 MB) and `go test -race ./...`; full `docker build` + `trivy image` smoke test executes in GitHub Actions Stage 5 (Docker Desktop not installed locally).
+  - [x] Review and push `feat/dockerfile` branch to GitHub.
 - [ ] **Action 10: Milestone 4 — GitHub Actions 5-Stage Security Gate (`.github/workflows/ci.yml`)**
   - [ ] Stage 1: Build, `go vet`, `go test -race -cover ./...`
   - [ ] Stage 2: SAST (`gosec` failing on high severity + `staticcheck` / `golangci-lint`)
