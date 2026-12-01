@@ -45,18 +45,19 @@ Because the brief intentionally leaves several details underspecified to test **
 - [x] **Action 4: Draft Low-Level Design (`docs/LLD.md`)** — Package layout, structs/interfaces, locking protocol, validation rules, error table, test matrix, and CI job specs.
 - [ ] **Action 5: Local Toolchain & Git Repo Setup**
   - [x] Initialize Git repository (`git init -b main`, `.gitignore`, pushed baseline docs/rules/skills on `feat/docs-and-workflow-setup` to `origin`; `main` to be set/merged via GitHub).
-  - [ ] Install/verify Go toolchain (`go` >= 1.22), Docker Desktop, and GitHub CLI (`gh`) locally (`gcc` verified at `C:\MinGW\bin\gcc.exe`; Go/gh installer awaiting completion/UAC).
+  - [x] Install/verify Go toolchain (`go1.27.4`), 64-bit `gcc` (`x86_64-w64-mingw32-gcc 16.2.0` for `go test -race`), and GitHub CLI (`gh 2.106.0`) locally.
+  - [ ] Install/verify Docker Desktop locally (optional if container build/scan runs in GitHub Actions, needed for local `docker build` smoke test).
   - [x] Configure GitHub remote (`origin` -> `https://github.com/Abhishek30007/swish_project.git`).
-- [ ] **Action 6: Generate & Approve Milestone Plan (`docs/plan.md`)**
+- [x] **Action 6: Generate & Approve Milestone Plan (`docs/plan.md`)**
   - [x] Generate ordered milestones and Step 1 details in `docs/plan.md` via `plan-step`.
-  - [ ] User approval for Step 1 (`"Approved for Step 1"`).
+  - [x] User approval for Step 1 (`"Approved for Step 1"`).
 
 ### Phase B — Part 1: Build `order-status-api` (One Milestone at a Time)
-- [ ] **Action 7: Milestone 1 — Domain Model & Concurrency-Safe Store (`internal/order/`)**
-  - [ ] Define `Order`, `Status` enum & transition rules, typed domain errors (`ErrNotFound`, `ErrForbidden`, `ErrInvalidInput`, `ErrInvalidTransition`).
-  - [ ] Implement `MemoryStore` with `sync.RWMutex`, `context.Context` checks, value-copy isolation, and deterministic seeding.
-  - [ ] Write table-driven unit tests + high-concurrency `go test -race` stress tests.
-  - [ ] Verify with `verify-go-ci`, review, and merge `feat/order-store` PR.
+- [x] **Action 7: Milestone 1 — Domain Model & Concurrency-Safe Store (`internal/order/`)**
+  - [x] Define `Order`, `Status` enum & transition rules, typed domain errors (`ErrOrderNotFound`, `ErrUnauthorized`, `ErrInvalidInput`, `ErrInvalidStatus`, `ErrInvalidTransition`).
+  - [x] Implement `MemoryStore` with `sync.RWMutex`, `context.Context` checks, value-copy isolation, and deterministic seeding.
+  - [x] Write table-driven unit tests + high-concurrency `go test -race` stress tests (`96.5%` statement coverage).
+  - [x] Verify with `verify-go-ci`, review, and push `feat/order-store` branch to GitHub.
 - [ ] **Action 8: Milestone 2 — HTTP API, Middleware & Binary Entrypoint (`internal/api/`, `cmd/order-status-api/`)**
   - [ ] Implement `GET /orders/{id}`, `POST /orders/{id}/status`, and `GET /healthz`.
   - [ ] Enforce strict JSON decoding (`MaxBytesReader`, `DisallowUnknownFields`, required fields), safe error mapping (`400`/`403`/`404`/`409`), request logging, panic recovery, and graceful shutdown.
