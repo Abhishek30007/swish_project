@@ -1,0 +1,140 @@
+name: CI Security Gate
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    name: "1. Build & Test (-race)"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Go
+        uses: actions/setup-go@v7
+        with:
+          go-version: "1.27.4"
+
+      - name: Build
+        run: go build ./...
+
+      - name: Vet
+        run: go vet ./...
+
+      - name: Test with race detector and coverage
+        run: go test -v -race -coverprofile=coverage.out ./...
+
+      - name: Print coverage summary
+        run: go tool cover -func=coverage.out
+
+  sast:
+    name: "2. Static Analysis (SAST)"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Go
+        uses: actions/setup-go@v7
+        with:
+          go-version: "1.27.4"
+
+      - name: Run golangci-lint (staticcheck, govet, errcheck, gosec)
+        uses: golangci/golangci-lint-action@v9.3.0
+        with:
+          version: latest
+
+      - name: Install & run gosec (fail on high severity)
+        run: |
+          go install github.com/securego/gosec/v2/cmd/gosec@v2.30.0
+          gosec -severity high -confidence medium ./...
+
+  dependency-scan:
+    name: "3. Dependency Vulnerability Scan"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Go
+        uses: actions/setup-go@v7
+        with:
+          go-version: "1.27.4"
+
+      - name: Run govulncheck
+        run: |
+          go install golang.org/x/vuln/cmd/govulncheck@v1.1.4
+          govulncheck ./...
+
+      - name: Run Trivy filesystem scan
+        uses: aquasecurity/trivy-action@0.36.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          severity: HIGH,CRITICAL
+          exit-code: "1"
+
+  secret-scan:
+    name: "4. Secret Scanning (gitleaks)"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout full git history
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Run gitleaks across repository & history
+        run: |
+          curl -sSLf https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz -o /tmp/gitleaks.tar.gz
+          tar -xzf /tmp/gitleaks.tar.gz -C /tmp gitleaks
+          /tmp/gitleaks detect --source . --verbose --redact --exit-code 1
+
+  container-scan:
+    name: "5. Container Build, Smoke Test & Trivy Scan"
+    needs: [build-and-test]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Build Docker image
+        run: docker build -t order-status-api:ci .
+
+      - name: Smoke test container & authorization invariant
+        run: |
+          docker run -d --name api-smoke -p 127.0.0.1:8080:8080 order-status-api:ci
+          trap 'docker rm -f api-smoke >/dev/null 2>&1 || true' EXIT
+
+          for i in $(seq 1 20); do
+            if curl -sf http://127.0.0.1:8080/healthz >/dev/null; then
+              break
+            fi
+            sleep 0.5
+          done
+
+          curl -sf http://127.0.0.1:8080/healthz
+
+          code_unauth=$(curl -s -o /dev/null -w "%{http_code}" -X POST http://127.0.0.1:8080/orders/ord-1001/status \
+            -H "Content-Type: application/json" \
+            -d '{"customer_id":"cust-attacker","status":"cancelled"}')
+          echo "Unauthorized POST HTTP status: $code_unauth"
+          test "$code_unauth" = "403"
+
+          code_auth=$(curl -s -o /dev/null -w "%{http_code}" -X POST http://127.0.0.1:8080/orders/ord-1001/status \
+            -H "Content-Type: application/json" \
+            -d '{"customer_id":"cust-alice","status":"confirmed"}')
+          echo "Authorized POST HTTP status: $code_auth"
+          test "$code_auth" = "200"
+
+      - name: Scan Docker image with Trivy
+        uses: aquasecurity/trivy-action@0.36.0
+        with:
+          image-ref: order-status-api:ci
+          format: table
+          severity: HIGH,CRITICAL
+          exit-code: "1"
